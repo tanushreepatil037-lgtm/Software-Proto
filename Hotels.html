@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hotels Near You | Smart Tourist Guide</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="attractions-body">
+  <header class="topbar">
+    <div class="brand">Smart Tourist Guide</div>
+    <nav class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="NearAttractions.html">Near attractions</a>
+      <a href="Hotels.html">Hotels</a>
+      <a href="Facilities.html">Facilities</a>
+      <a href="RouteNavigation.html">Route</a>
+      <a href="Contact.html">Contact</a>
+    </nav>
+  </header>
+
+  <main class="attractions-main">
+    <section class="attractions-card">
+      <h1>Nearby Hotels</h1>
+      <p class="attractions-subtitle">Find hotels near your current location with rating and price filters.</p>
+
+      <div class="hotel-filters">
+        <div>
+          <label for="minRating">Minimum rating</label>
+          <select id="minRating">
+            <option value="0">Any</option>
+            <option value="3">3.0+</option>
+            <option value="3.5">3.5+</option>
+            <option value="4">4.0+</option>
+            <option value="4.5">4.5+</option>
+          </select>
+        </div>
+        <div>
+          <label for="maxPrice">Max price tier</label>
+          <select id="maxPrice">
+            <option value="4">Any</option>
+            <option value="1">$ (Budget)</option>
+            <option value="2">$$ (Moderate)</option>
+            <option value="3">$$$ (Premium)</option>
+            <option value="4">$$$$ (Luxury)</option>
+          </select>
+        </div>
+        <button type="button" id="refreshHotels" class="submit-btn">Use My Location</button>
+      </div>
+
+      <p id="hotelLocationStatus" class="location-text">Your location: Waiting for permission...</p>
+      <p id="hotelFetchStatus" class="fetch-status">Fetching nearby hotels...</p>
+
+      <section id="hotelList" class="attractions-list" aria-live="polite"></section>
+    </section>
+  </main>
+
+  <script src="Hotels.js"></script>
+</body>
+</html>
+

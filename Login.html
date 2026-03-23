@@ -1,0 +1,282 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login | Smart Tourist Guide</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", Tahoma, sans-serif;
+      background: linear-gradient(140deg, #e9d9ca 0%, #cba993 100%);
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      color: #1f1712;
+    }
+
+    .auth-card {
+      width: min(100%, 430px);
+      background: #fff7f0;
+      border: 2px solid #b48d75;
+      border-radius: 18px;
+      padding: 26px 22px 22px;
+      box-shadow: 0 16px 32px rgba(54, 28, 13, 0.18);
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(27px, 4vw, 35px);
+      line-height: 1.1;
+    }
+
+    .subtext {
+      margin: 0 0 18px;
+      color: #5f4a3d;
+      font-size: 14px;
+    }
+
+    .auth-pane {
+      display: none;
+      animation: fadeIn 0.22s ease;
+    }
+
+    .auth-pane.active {
+      display: block;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    input {
+      width: 100%;
+      border: 1.6px solid #c1a18c;
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 15px;
+      outline: none;
+      background: #fff;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    input:focus {
+      border-color: #865f47;
+      box-shadow: 0 0 0 3px rgba(134, 95, 71, 0.18);
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 10px;
+      background: #1f1712;
+      color: #fff;
+      padding: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+
+    .switch-row {
+      margin-top: 14px;
+      text-align: center;
+      font-size: 14px;
+      color: #564235;
+    }
+
+    .link-btn {
+      border: none;
+      background: transparent;
+      color: #4a2d1f;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0;
+      text-decoration: underline;
+      font: inherit;
+    }
+
+    .home-link {
+      display: block;
+      margin-top: 16px;
+      text-align: center;
+      font-size: 14px;
+      color: #4a2d1f;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .home-link:hover {
+      text-decoration: underline;
+    }
+
+    .auth-message {
+      margin: 8px 0 0;
+      min-height: 18px;
+      font-size: 13px;
+      color: #5f4a3d;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="auth-card">
+    <section id="loginPane" class="auth-pane active" aria-labelledby="loginTitle">
+      <h1 id="loginTitle">Login</h1>
+      <p class="subtext">Use your email/phone and password to continue.</p>
+
+      <form id="loginForm" action="#" method="post">
+        <div class="field">
+          <label for="loginId">Email / phone</label>
+          <input id="loginId" name="loginId" type="text" placeholder="you@example.com or +91..." required>
+        </div>
+
+        <div class="field">
+          <label for="loginPassword">Password</label>
+          <input id="loginPassword" name="loginPassword" type="password" placeholder="Enter password" required>
+        </div>
+
+        <button class="btn" type="submit">Login</button>
+      </form>
+      <p class="auth-message" id="loginMessage" aria-live="polite"></p>
+
+      <p class="switch-row">
+        New user?
+        <button type="button" class="link-btn" id="openSignup">Sign up</button>
+      </p>
+    </section>
+
+    <section id="signupPane" class="auth-pane" aria-labelledby="signupTitle">
+      <h1 id="signupTitle">Create Account</h1>
+      <p class="subtext">Register now to start planning your trips.</p>
+
+      <form id="signupForm" action="#" method="post">
+        <div class="field">
+          <label for="signupName">Name</label>
+          <input id="signupName" name="signupName" type="text" placeholder="Your full name" required>
+        </div>
+
+        <div class="field">
+          <label for="signupId">Email / phone</label>
+          <input id="signupId" name="signupId" type="text" placeholder="you@example.com or +91..." required>
+        </div>
+
+        <div class="field">
+          <label for="signupPassword">Password</label>
+          <input id="signupPassword" name="signupPassword" type="password" placeholder="Create password" required>
+        </div>
+
+        <div class="field">
+          <label for="confirmPassword">Confirm password</label>
+          <input id="confirmPassword" name="confirmPassword" type="password" placeholder="Re-enter password" required>
+        </div>
+
+        <button class="btn" type="submit">Register</button>
+      </form>
+      <p class="auth-message" id="signupMessage" aria-live="polite"></p>
+
+      <p class="switch-row">
+        Already have an account?
+        <button type="button" class="link-btn" id="backToLogin">Login</button>
+      </p>
+    </section>
+
+    <a class="home-link" href="index.html">Back to Home</a>
+  </main>
+
+  <script>
+    const loginPane = document.getElementById("loginPane");
+    const signupPane = document.getElementById("signupPane");
+    const loginForm = document.getElementById("loginForm");
+    const signupForm = document.getElementById("signupForm");
+    const loginMessage = document.getElementById("loginMessage");
+    const signupMessage = document.getElementById("signupMessage");
+    const API_BASE_URL = "http://localhost:8080";
+
+    document.getElementById("openSignup").addEventListener("click", () => {
+      loginPane.classList.remove("active");
+      signupPane.classList.add("active");
+    });
+
+    document.getElementById("backToLogin").addEventListener("click", () => {
+      signupPane.classList.remove("active");
+      loginPane.classList.add("active");
+    });
+
+    async function postJson(path, payload) {
+      const response = await fetch(`${API_BASE_URL}${path}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await response.json().catch(() => ({ message: "Server error" }));
+      return { ok: response.ok, data };
+    }
+
+    loginForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (loginForm.checkValidity()) {
+        loginMessage.textContent = "Checking login...";
+        const payload = {
+          emailOrPhone: document.getElementById("loginId").value.trim(),
+          password: document.getElementById("loginPassword").value.trim(),
+        };
+        const result = await postJson("/api/auth/login", payload);
+        loginMessage.textContent = result.data.message || "Login failed";
+        if (result.ok && result.data.success) {
+          window.location.assign(new URL("./index.html", window.location.href).href);
+        }
+      }
+    });
+
+    signupForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const password = document.getElementById("signupPassword").value.trim();
+      const confirmPassword = document.getElementById("confirmPassword").value.trim();
+      if (password !== confirmPassword) {
+        signupMessage.textContent = "Password and confirm password must match";
+        return;
+      }
+
+      if (signupForm.checkValidity()) {
+        signupMessage.textContent = "Creating account...";
+        const payload = {
+          name: document.getElementById("signupName").value.trim(),
+          emailOrPhone: document.getElementById("signupId").value.trim(),
+          password,
+        };
+        const result = await postJson("/api/auth/register", payload);
+        signupMessage.textContent = result.data.message || "Registration failed";
+        if (result.ok && result.data.success) {
+          document.getElementById("loginId").value = payload.emailOrPhone;
+          document.getElementById("loginPassword").value = "";
+          signupPane.classList.remove("active");
+          loginPane.classList.add("active");
+        }
+      }
+    });
+  </script>
+</body>
+</html>

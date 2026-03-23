@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Facilities | Smart Tourist Guide</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="attractions-body">
+  <header class="topbar">
+    <div class="brand">Smart Tourist Guide</div>
+    <nav class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="NearAttractions.html">Near attractions</a>
+      <a href="Hotels.html">Hotels</a>
+      <a href="Facilities.html">Facilities</a>
+      <a href="RouteNavigation.html">Route</a>
+      <a href="Contact.html">Contact</a>
+    </nav>
+  </header>
+
+  <main class="attractions-main">
+    <section class="attractions-card">
+      <h1>Tourist Facilities</h1>
+      <p class="attractions-subtitle">Quick access to essential nearby services.</p>
+
+      <div class="facility-tabs" role="tablist" aria-label="Facility categories">
+        <button type="button" class="facility-tab active" data-category="hospitals" role="tab" aria-selected="true">Hospitals & Emergency</button>
+        <button type="button" class="facility-tab" data-category="atms" role="tab" aria-selected="false">ATMs</button>
+        <button type="button" class="facility-tab" data-category="pharmacies" role="tab" aria-selected="false">Pharmacies</button>
+        <button type="button" class="facility-tab" data-category="police" role="tab" aria-selected="false">Police Stations</button>
+      </div>
+
+      <p id="facilityHint" class="fetch-status">Showing Hospitals & Emergency services.</p>
+      <section id="facilityList" class="attractions-list" aria-live="polite"></section>
+    </section>
+  </main>
+
+  <script src="Facilities.js"></script>
+</body>
+</html>
+

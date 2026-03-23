@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Route Navigation | Smart Tourist Guide</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .route-layout {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 14px;
+      width: min(1200px, 100%);
+      margin: 0 auto;
+    }
+
+    .route-panel {
+      background: #fff;
+      border: 1.5px solid #d4c2b3;
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .route-form {
+      display: grid;
+      gap: 10px;
+    }
+
+    .route-form label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .route-form input,
+    .route-form select {
+      width: 100%;
+      border: 1.5px solid #b8a493;
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 15px;
+      background: #fff;
+    }
+
+    #map {
+      min-height: 520px;
+      background: #e6d8cd;
+      border: 1.5px solid #d4c2b3;
+      border-radius: 14px;
+    }
+
+    .route-meta {
+      margin: 10px 0;
+      font-size: 14px;
+      color: #3f3129;
+    }
+
+    #stepsPanel {
+      max-height: 240px;
+      overflow: auto;
+      border: 1px solid #e1d2c6;
+      border-radius: 10px;
+      padding: 10px;
+      background: #fffaf5;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    #stepsPanel ol {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    @media (max-width: 980px) {
+      .route-layout {
+        grid-template-columns: 1fr;
+      }
+
+      #map {
+        min-height: 380px;
+      }
+    }
+  </style>
+</head>
+<body class="attractions-body">
+  <header class="topbar">
+    <div class="brand">Smart Tourist Guide</div>
+    <nav class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="NearAttractions.html">Near attractions</a>
+      <a href="Hotels.html">Hotels</a>
+      <a href="Facilities.html">Facilities</a>
+      <a href="RouteNavigation.html">Route</a>
+          <a href="Contact.html">Contact</a>
+    </nav>
+  </header>
+
+  <main class="attractions-main">
+    <section class="attractions-card">
+      <h1>Route Navigation & Direction</h1>
+      <p class="attractions-subtitle">Find shortest route, distance, estimated time, and turn-by-turn steps.</p>
+
+      <div class="route-layout">
+        <section class="route-panel">
+          <form id="routeForm" class="route-form">
+            <div>
+              <label for="sourceMode">Source location</label>
+              <select id="sourceMode">
+                <option value="current">Use my current location</option>
+                <option value="manual">Enter source manually</option>
+              </select>
+            </div>
+            <div>
+              <label for="sourceInput">Manual source</label>
+              <input id="sourceInput" type="text" placeholder="e.g. Marine Drive Kochi" disabled>
+            </div>
+            <div>
+              <label for="destinationInput">Destination</label>
+              <input id="destinationInput" type="text" placeholder="e.g. Fort Kochi Beach" required>
+            </div>
+            <div>
+              <label for="travelMode">Travel mode</label>
+              <select id="travelMode">
+                <option value="DRIVING">Driving</option>
+                <option value="WALKING">Walking</option>
+                <option value="TRANSIT">Transit</option>
+              </select>
+            </div>
+            <button type="submit" class="submit-btn">Get Route</button>
+          </form>
+          <p id="routeStatus" class="fetch-status">Enter destination and click Get Route.</p>
+          <p id="routeSummary" class="route-meta"></p>
+          <div id="stepsPanel"><p>No directions yet.</p></div>
+        </section>
+
+        <section id="map" aria-label="Route map"></section>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const GOOGLE_MAPS_API_KEY = "PASTE_YOUR_GOOGLE_MAPS_API_KEY_HERE";
+    const sourceMode = document.getElementById("sourceMode");
+    const sourceInput = document.getElementById("sourceInput");
+    const destinationInput = document.getElementById("destinationInput");
+    const travelMode = document.getElementById("travelMode");
+    const routeForm = document.getElementById("routeForm");
+    const routeStatus = document.getElementById("routeStatus");
+    const routeSummary = document.getElementById("routeSummary");
+    const stepsPanel = document.getElementById("stepsPanel");
+
+    let map;
+    let directionsService;
+    let directionsRenderer;
+
+    function setStatus(text) {
+      routeStatus.textContent = text;
+    }
+
+    function getCurrentLocation() {
+      return new Promise((resolve, reject) => {
+        if (!("geolocation" in navigator)) {
+          reject(new Error("Geolocation is not supported in this browser"));
+          return;
+        }
+        navigator.geolocation.getCurrentPosition(
+          (position) => resolve({
+            lat: position.coords.latitude,
+            lng: position.coords.longitude,
+          }),
+          () => reject(new Error("Unable to read current location")),
+          { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
+        );
+      });
+    }
+
+    function renderSteps(stepList) {
+      if (!stepList.length) {
+        stepsPanel.innerHTML = "<p>No turn-by-turn steps available.</p>";
+        return;
+      }
+
+      const items = stepList
+        .map((step) => `<li>${step.instructions} (${step.distance.text}, ${step.duration.text})</li>`)
+        .join("");
+      stepsPanel.innerHTML = `<ol>${items}</ol>`;
+    }
+
+    async function findRoute(event) {
+      event.preventDefault();
+      if (!destinationInput.value.trim()) {
+        setStatus("Please enter destination.");
+        return;
+      }
+
+      try {
+        setStatus("Calculating route...");
+        let origin;
+        if (sourceMode.value === "current") {
+          origin = await getCurrentLocation();
+        } else {
+          if (!sourceInput.value.trim()) {
+            setStatus("Please enter source location.");
+            return;
+          }
+          origin = sourceInput.value.trim();
+        }
+
+        const request = {
+          origin,
+          destination: destinationInput.value.trim(),
+          travelMode: google.maps.TravelMode[travelMode.value],
+          provideRouteAlternatives: false,
+        };
+
+        directionsService.route(request, (result, status) => {
+          if (status !== "OK") {
+            setStatus("Route not found. Try another destination.");
+            return;
+          }
+
+          directionsRenderer.setDirections(result);
+          const leg = result.routes[0].legs[0];
+          routeSummary.textContent = `Distance: ${leg.distance.text} | Estimated time: ${leg.duration.text}`;
+          renderSteps(leg.steps);
+          setStatus("Shortest route loaded.");
+        });
+      } catch (error) {
+        setStatus(error.message || "Unable to calculate route.");
+      }
+    }
+
+    function initMap() {
+      map = new google.maps.Map(document.getElementById("map"), {
+        center: { lat: 9.9312, lng: 76.2673 },
+        zoom: 12,
+      });
+      directionsService = new google.maps.DirectionsService();
+      directionsRenderer = new google.maps.DirectionsRenderer({ map });
+
+      sourceMode.addEventListener("change", () => {
+        sourceInput.disabled = sourceMode.value !== "manual";
+      });
+      routeForm.addEventListener("submit", findRoute);
+    }
+
+    if (GOOGLE_MAPS_API_KEY.includes("PASTE_YOUR")) {
+      setStatus("Add your Google Maps API key in RouteNavigation.html to enable navigation.");
+    } else {
+      const script = document.createElement("script");
+      script.src = `https://maps.googleapis.com/maps/api/js?key=${GOOGLE_MAPS_API_KEY}&libraries=places&callback=initMap`;
+      script.async = true;
+      script.defer = true;
+      document.head.appendChild(script);
+    }
+  </script>
+</body>
+</html>
+
+
